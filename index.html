@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notas DAW de MONIBE - Responsive</title>
+    <style>
+        :root {
+            --matrix-green: #00ff00;
+            --matrix-glow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+            --bg-glass: rgba(0, 0, 0, 0.85);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: black;
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--matrix-green);
+            overflow-x: hidden; /* Evita scroll horizontal */
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        /* --- Header Responsive --- */
+        #main-header {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            background: var(--bg-glass);
+            text-align: center;
+            padding: 15px 10px;
+            font-size: clamp(1.2rem, 4vw, 1.8rem); /* Tamaño fluido */
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--matrix-green);
+            box-shadow: var(--matrix-glow);
+            z-index: 100;
+            box-sizing: border-box;
+        }
+
+        /* --- Contenedor de Notas --- */
+        .notas-container {
+            position: relative;
+            padding: 20px;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* --- Estilo de la Nota --- */
+        .nota {
+            color: transparent; /* Texto oculto al inicio */
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: bold;
+            padding: 15px 25px;
+            background: rgba(0, 255, 0, 0.03); /* Pista visual muy leve */
+            border: 1px solid rgba(0, 255, 0, 0.2);
+            border-radius: 8px;
+            transition: all 0.4s ease;
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+            cursor: pointer;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Revelado al pasar ratón o tocar en móvil */
+        .nota:hover, .nota:active {
+            color: var(--matrix-green);
+            background: var(--bg-glass);
+            border: 1px solid var(--matrix-green);
+            text-shadow: var(--matrix-glow);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* --- Layout para Escritorio (Desktop) --- */
+        @media (min-width: 768px) {
+            .notas-container {
+                display: block; /* Volvemos al posicionamiento libre */
+                height: calc(100vh - 80px);
+            }
+
+            .nota {
+                position: absolute;
+                width: auto;
+            }
+
+            /* Posiciones específicas para pantallas grandes */
+            #angular { top: 10%; left: 10%; }
+            #cliente { top: 40%; left: 5%; }
+            #servidor { top: 15%; left: 60%; }
+            #diseno { top: 70%; left: 30%; }
+            #despliegue { top: 35%; left: 75%; }
+            #ingles { top: 75%; left: 65%; }
+            #ipe2 { top: 5%; left: 40%; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        NOTAS DE LOS EXÁMENES DE DAW DE MONIBE
+    </header>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="notas-container">
+        <div class="nota" id="angular">ANGULAR: 8</div>
+        <div class="nota" id="cliente">DWE_CLIENTE: 8.67</div>
+        <div class="nota" id="servidor">DWE_SERVIDOR: 9.4</div>
+        <div class="nota" id="diseno">DISEÑO: 8.4</div>
+        <div class="nota" id="despliegue">DESPLIEGUE: 10</div>
+        <div class="nota" id="ingles">INGLÉS: 9.8</div>
+        <div class="nota" id="ipe2">IPE2: 9.37</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const letters = "日ハミヒーヘホマミムメモヤユヨラリルレロワン0123456789<>/;+-*[]{}#@$%^&*";
+        const fontSize = 16;
+        let columns = canvas.width / fontSize;
+        let drops = Array(Math.floor(columns)).fill(1);
+
+        function draw() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#0F0";
+            ctx.font = fontSize + "px arial";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(draw, 35);
+    </script>
+</body>
+</html>
